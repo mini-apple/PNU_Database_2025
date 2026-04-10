@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>신규 발주 등록 - PNU SCM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #f8f9fa; 
+            padding-top: 80px; 
+            padding-bottom: 40px;
+        }
+        
+        /* [네비게이션 바 - PNU Style] */
+        .navbar { background-color: #ffffff !important; border-bottom: 3px solid #005baa; }
+        .navbar-brand { color: #005baa !important; font-weight: 800; }
+        .nav-link { color: #555 !important; font-weight: 500; margin-left: 10px; }
+        .nav-link:hover { color: #555 !important; border-bottom: 2px solid #00A651; }
+        .nav-link.active { color: #005baa !important; font-weight: 700; border-bottom: 2px solid #00A651; }
+
+        /* [폼 스타일] */
+        .card-header { background-color: #005baa; color: white; font-weight: bold; }
+        .form-label { font-weight: 600; color: #333; }
+        .btn-pnu { background-color: #00A651; color: white; }
+        .btn-pnu:hover { background-color: #008e45; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">PNU 탄소중립 스마트 SCM 관리</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">대시보드</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/order">발주관리</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/suppliers">공급업체 ESG 조회</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <h2 class="fw-bold mb-4" style="color: #333;">신규 자재 발주 및 입고</h2>
+        
+        <div class="card shadow border-0">
+            <div class="card-header">발주 등록 폼</div>
+            <div class="card-body p-4">
+                <form id="orderForm">
+                    <h5 class="border-bottom pb-2 mb-3 fw-bold">1. 발주 기본 정보</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">프로젝트 선택</label>
+                            <select class="form-select" id="projectSelect" required>
+                                {{#projects}}
+                                <option value="{{id}}">{{display_name}}</option>
+                                {{/projects}}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">공급업체 선택</label>
+                            <select class="form-select" id="supplierSelect" required>
+                                {{#suppliers}}
+                                <option value="{{id}}">{{display_name}}</option>
+                                {{/suppliers}}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">입고 창고 선택</label>
+                            <select class="form-select" id="warehouseSelect" required>
+                                {{#warehouses}}
+                                <option value="{{id}}">{{display_name}} ({{location}})</option>
+                                {{/warehouses}}
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="border-bottom pb-2 mb-3 fw-bold">2. 발주 품목 (Items)</h5>
+                    <div id="itemsContainer">
+                        <div class="row mb-3 item-row bg-light p-3 rounded">
+                            <div class="col-md-5">
+                                <label class="form-label small">부품</label>
+                                <select class="form-select part-select" required>
+                                    {{#parts}}
+                                    <option value="{{id}}">{{display_name}} ({{unit}})</option>
+                                    {{/parts}}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">수량</label>
+                                <input type="number" class="form-control quantity-input" placeholder="수량" min="1" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">단가 (원)</label>
+                                <input type="number" class="form-control price-input" placeholder="단가 입력" min="0" required>
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm remove-btn" style="display:none;">X</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addItemRow()">+ 부품 추가</button>
+
+                    <hr class="my-4">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-pnu btn-lg py-3 fw-bold">
+                            발주 및 입고 처리 (Transaction Execution)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addItemRow() {
+            const container = document.getElementById('itemsContainer');
+            const firstRow = container.querySelector('.item-row');
+            const newRow = firstRow.cloneNode(true);
+            newRow.querySelector('.quantity-input').value = '';
+            newRow.querySelector('.price-input').value = ''; // 단가 초기화
+            newRow.querySelector('.remove-btn').style.display = 'block';
+            newRow.querySelector('.remove-btn').onclick = function() { this.closest('.item-row').remove(); };
+            container.appendChild(newRow);
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const items = [];
+            document.querySelectorAll('.item-row').forEach(row => {
+                items.push({
+                    part_id: parseInt(row.querySelector('.part-select').value),
+                    quantity: parseInt(row.querySelector('.quantity-input').value),
+                    unit_price: parseInt(row.querySelector('.price-input').value) // 단가 추가
+                });
+            });
+
+            const data = {
+                project_id: parseInt(document.getElementById('projectSelect').value),
+                supplier_id: parseInt(document.getElementById('supplierSelect').value),
+                warehouse_id: parseInt(document.getElementById('warehouseSelect').value),
+                items: items
+            };
+
+            try {
+                const response = await fetch('/api/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.text();
+                if (response.ok) {
+                    alert(result);
+                    window.location.href = '/';
+                } else {
+                    alert('발주 등록 실패 (Rollback): ' + result);
+                }
+            } catch (error) {
+                alert('네트워크 오류: ' + error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Build directories
+build/
+bin/
+obj/
+
+# PDFs (Reports)
+*.pdf
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Config files (Sensitive info)
+config.json
+hw10_code/build/config.json

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>공급업체 상세 정보</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; padding-top: 80px; }
+        .navbar { background-color: #ffffff !important; border-bottom: 3px solid #005baa; }
+        .navbar-brand { color: #005baa !important; font-weight: 800; }
+        .nav-link { color: #555 !important; font-weight: 500; margin-left: 10px; }
+        .nav-link:hover { color: #555 !important; border-bottom: 2px solid #00A651;}
+        .nav-link.active { color: #005baa !important; font-weight: 700; border-bottom: 2px solid #00A651; }
+        
+        .header-box { background-color: #005baa; color: white; padding: 15px; border-radius: 5px 5px 0 0; }
+        .status-지연 { color: #dc3545; font-weight: bold; }
+        .status-정상 { color: #198754; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">PNU 탄소중립 스마트 SCM 관리</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">대시보드</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/order">발주관리</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/suppliers">공급업체 ESG 조회</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-4" style="color: #333;">공급업체 상세 정보</h3>
+            <a href="/suppliers" class="btn btn-outline-secondary">목록으로</a>
+        </div>
+
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="header-box">기본 정보</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4"><strong>업체명:</strong> {{name}}</div>
+                    <div class="col-md-4"><strong>국가:</strong> {{country}}</div>
+                    <div class="col-md-4"><strong>ESG 등급:</strong> <span class="badge bg-secondary">{{esg_rating}}</span></div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-4"><strong>담당자:</strong> {{manager}}</div>
+                    <div class="col-md-4"><strong>연락처:</strong> {{contact}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="mb-0 fw-bold">최근 발주 내역 (Purchase Orders)</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 text-center">
+                    <thead>
+                        <tr>
+                            <th>발주번호(PO_ID)</th>
+                            <th>발주일자</th>
+                            <th>발주 상태</th>
+                            <th>납품 지연 여부</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#orders}}
+                        <tr>
+                            <td>{{po_id}}</td>
+                            <td>{{order_date}}</td>
+                            <td>{{status}}</td>
+                            <td class="status-{{delay_yn}}">{{delay_yn}}</td>
+                        </tr>
+                        {{/orders}}
+                        {{^orders}}
+                        <tr><td colspan="4" class="py-3">발주 내역이 없습니다.</td></tr>
+                        {{/orders}}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card-footer bg-white d-flex justify-content-center gap-2 py-3">
+                {{#has_prev}}
+                <a href="/supplier/{{id}}?page={{prev_page}}" class="btn btn-sm btn-outline-primary">← 이전</a>
+                {{/has_prev}}
+                
+                <span class="align-self-center text-muted">Page {{current_page}}</span>
+
+                {{#has_next}}
+                <a href="/supplier/{{id}}?page={{next_page}}" class="btn btn-sm btn-outline-primary">다음 →</a>
+                {{/has_next}}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
